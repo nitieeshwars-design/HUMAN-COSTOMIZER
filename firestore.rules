@@ -1,0 +1,53 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.userId;
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'email']) &&
+             data.uid is string &&
+             data.email is string;
+    }
+
+    function isValidClothing(data) {
+      return data.keys().hasAll(['userId', 'imageUrl', 'category']) &&
+             data.userId == request.auth.uid &&
+             data.imageUrl is string &&
+             data.category in ['top', 'bottom', 'shoes', 'outerwear', 'accessory'];
+    }
+
+    function isValidOutfit(data) {
+      return data.keys().hasAll(['userId', 'itemIds']) &&
+             data.userId == request.auth.uid &&
+             data.itemIds is list;
+    }
+
+    // Rules
+    match /users/{userId} {
+      allow read, write: if isOwner(userId);
+    }
+
+    match /clothing/{itemId} {
+      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated() && isValidClothing(request.resource.data);
+      allow update, delete: if isDocOwner();
+    }
+
+    match /outfits/{outfitId} {
+      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated() && isValidOutfit(request.resource.data);
+      allow update, delete: if isDocOwner();
+    }
+  }
+}

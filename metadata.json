@@ -1,0 +1,5 @@
+{
+  "name": "Smart Outfit Recommender",
+  "description": "AI-powered wardrobe manager and outfit generator using Gemini.",
+  "requestFramePermissions": ["camera"]
+}

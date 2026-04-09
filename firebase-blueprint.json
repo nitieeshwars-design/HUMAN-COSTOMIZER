@@ -1,0 +1,58 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Stores user-specific metadata.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email"]
+    },
+    "ClothingItem": {
+      "title": "Clothing Item",
+      "description": "Represents a single piece of clothing.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "category": { "type": "string", "enum": ["top", "bottom", "shoes", "outerwear", "accessory"] },
+        "color": { "type": "string" },
+        "style": { "type": "string", "enum": ["casual", "formal", "sport", "business", "party"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "imageUrl", "category"]
+    },
+    "Outfit": {
+      "title": "Outfit",
+      "description": "A combination of clothing items.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "itemIds": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "itemIds"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "User profile documents."
+    },
+    "/clothing": {
+      "schema": "ClothingItem",
+      "description": "Collection of all clothing items."
+    },
+    "/outfits": {
+      "schema": "Outfit",
+      "description": "Collection of saved outfits."
+    }
+  }
+}
